@@ -27,6 +27,11 @@ services:
     depends_on:
       - app
 
+  builder:
+    build: ./builder
+    image: flag_demo-builder:latest
+    entrypoint: ["echo", "builder image ready"]
+
   jenkins:
     build: ./jenkins
     ports:
@@ -44,3 +49,4 @@ services:
 
 volumes:
   jenkins_data:
+  bazel_cache:

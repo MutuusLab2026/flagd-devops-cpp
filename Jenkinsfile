@@ -20,22 +20,19 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Build & Test') {
             steps {
-                echo 'Building C++ backend with Bazel (inside Docker)...'
+                echo 'Building and testing C++ backend with Bazel...'
                 sh '''
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
+                        -v bazel_cache:/root/.cache/bazel \
                         -w /build \
-                        ubuntu:22.04 \
-                        bash -c '
-                            apt-get update && apt-get install -y --no-install-recommends \
-                                curl g++ git python3 zip unzip ca-certificates > /dev/null 2>&1 && \
-                            curl -sLo /usr/local/bin/bazel \
-                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-$(dpkg --print-architecture) && \
-                            chmod +x /usr/local/bin/bazel && \
-                            bazel build //src:log_demo --jobs=4
-                        '
+                        flag_demo-builder:latest \
+                        bash -c "
+                            bazel build //src:log_demo --jobs=4 && \
+                            bazel test //test:flagd_provider_test --test_output=all
+                        "
                 '''
             }
         }
@@ -56,26 +53,6 @@ pipeline {
                         2> cppcheck-result.xml || true
                 '''
                 echo 'Cppcheck analysis complete.'
-            }
-        }
-
-        stage('Unit Test') {
-            steps {
-                echo 'Running GoogleTest (3 test cases)...'
-                sh '''
-                    docker run --rm \
-                        -v ${HOST_WORKSPACE_DIR}:/build \
-                        -w /build \
-                        ubuntu:22.04 \
-                        bash -c '
-                            apt-get update && apt-get install -y --no-install-recommends \
-                                curl g++ git python3 zip unzip ca-certificates > /dev/null 2>&1 && \
-                            curl -sLo /usr/local/bin/bazel \
-                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-$(dpkg --print-architecture) && \
-                            chmod +x /usr/local/bin/bazel && \
-                            bazel test //test:flagd_provider_test --test_output=all
-                        '
-                '''
             }
         }
 

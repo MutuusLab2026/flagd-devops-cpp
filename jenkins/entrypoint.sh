@@ -8,4 +8,9 @@ if [ -S /var/run/docker.sock ]; then
         chown root:docker /var/run/docker.sock
     fi
 fi
+
+# Pre-create Jenkins @tmp directories that require write access to /.
+mkdir -p /workspace@tmp /workspace@script
+chown jenkins:jenkins /workspace@tmp /workspace@script
+
 exec gosu jenkins /usr/local/bin/jenkins.sh "$@"
