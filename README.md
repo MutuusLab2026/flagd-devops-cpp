@@ -8,6 +8,18 @@ flags.json 변경을 GitHub PR → Jenkins CI/CD 파이프라인을 통해 배�
 ## 실행 방법
 
 Docker Desktop이 설치되어 있으면 바로 실행 가능합니다.
+이 저장소는 **비공개(private)** 이므로, Jenkins CI/CD 연동을 위해 GitHub Personal Access Token이 필요합니다.
+
+### 1. GitHub Personal Access Token (Classic) 발급
+
+> *classic 토큰을 발급을 추천합니다*
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)**
+2. **Generate new token (classic)** 클릭
+3. `repo` 권한 체크 → 토큰 생성
+4. 생성된 토큰(`ghp_...`)을 복사 (이후 다시 볼 수 없음)
+
+### 2. 저장소 클론 및 환경변수 설정
 
 ```bash
 # 저장소 클론
@@ -16,9 +28,18 @@ cd flagd-devops-cpp
 
 # 환경변수 설정
 cp .env.example .env          # .env.example 파일을 .env로 복사
-vi .env                        # .env 파일을 열어서 Jenkins 비밀번호 설정
-                               # JENKINS_ADMIN_PASSWORD=원하는비밀번호
+vi .env                        # .env 파일을 열어서 아래 두 항목 설정
+```
 
+`.env` 파일 내용:
+```
+JENKINS_ADMIN_PASSWORD=원하는비밀번호
+GITHUB_TOKEN=ghp_발급받은토큰
+```
+
+### 3. 실행
+
+```bash
 # 전체 서비스 백그라운드 실행
 docker-compose up -d
 
@@ -33,7 +54,7 @@ docker-compose down
 | URL | 용도 |
 |-----|------|
 | `http://localhost:3000` | 로그 레벨 전환 데모 화면 |
-i| `http://localhost:8081` | Jenkins Blue Ocean (CI/CD 파이프라인) |
+| `http://localhost:8081` | Jenkins Blue Ocean (CI/CD 파이프라인) |
 | `http://localhost:8080` | C++ 백엔드 API |
 | `http://localhost:8013` | Flagd 서버 |
 
