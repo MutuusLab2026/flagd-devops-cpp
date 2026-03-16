@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Bazel
+bazel-*
+MODULE.bazel.lock
+
+# IDE
+.vscode/
+.idea/
+
+# Environment (secrets)
+.env
+
+# Claude Code
+CLAUDE.md
+.claude/
+
+# Docs (internal)
+Docs/
+
+# OpenFeature SDK (auto-downloaded via git_override)
+cpp-sdk/

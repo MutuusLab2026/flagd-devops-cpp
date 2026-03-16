@@ -1,0 +1,9 @@
+configuration-as-code:latest
+workflow-aggregator:latest
+blueocean:latest
+git:latest
+docker-workflow:latest
+pipeline-stage-view:latest
+warnings-ng:latest
+junit:latest
+job-dsl:latest

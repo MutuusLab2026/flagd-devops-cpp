@@ -1,0 +1,16 @@
+module(name = "flag_demo")
+
+# Match cpp-sdk dependency versions exactly
+bazel_dep(name = "openfeature_cpp_sdk")
+git_override(
+    module_name = "openfeature_cpp_sdk",
+    remote = "https://github.com/open-feature/cpp-sdk.git",
+    commit = "28c283c428993ec46775aa8d275765a24f340ee0",
+)
+
+bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
+bazel_dep(name = "abseil-cpp", version = "20250814.2")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+
+# Third-party header-only libraries
+bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.1")

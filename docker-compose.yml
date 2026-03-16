@@ -1,0 +1,45 @@
+services:
+  flagd:
+    image: ghcr.io/open-feature/flagd:latest
+    ports:
+      - "8013:8013"
+    volumes:
+      - ./flags/flags.json:/etc/flagd/flags.json
+    command: start --uri file:/etc/flagd/flags.json
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - FLAGD_HOST=flagd
+      - FLAGD_PORT=8013
+      - FLAGS_PATH=/etc/flagd/flags.json
+    volumes:
+      - ./flags/flags.json:/etc/flagd/flags.json
+    depends_on:
+      - flagd
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - app
+
+  jenkins:
+    build: ./jenkins
+    ports:
+      - "8081:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/workspace:ro
+    environment:
+      - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
+      - GITHUB_REPO_URL=https://github.com/MutuusLab2026/flagd-devops-cpp.git
+      - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD}
+
+volumes:
+  jenkins_data:

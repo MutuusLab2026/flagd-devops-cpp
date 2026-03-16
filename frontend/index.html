@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenFeature Log Level Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>OpenFeature Log Level Demo</h1>
+
+    <div class="flag-status" id="flag-status">
+      <span class="flag-label">debug-mode:</span>
+      <span class="flag-indicator off" id="flag-indicator">OFF</span>
+      <button class="toggle-btn" id="toggle-btn">Toggle</button>
+    </div>
+
+    <div class="stats" id="stats">
+      <span class="stat stat-error">ERROR: <strong id="count-error">0</strong></span>
+      <span class="stat stat-warn">WARN: <strong id="count-warn">0</strong></span>
+      <span class="stat stat-info">INFO: <strong id="count-info">0</strong></span>
+      <span class="stat stat-debug">DEBUG: <strong id="count-debug">0</strong></span>
+    </div>
+
+    <div class="log-viewer" id="log-viewer"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

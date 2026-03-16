@@ -1,0 +1,40 @@
+jenkins:
+  systemMessage: "OpenFeature Log Level Demo - Jenkins CI/CD"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: true
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: true
+
+jobs:
+  - script: >
+      pipelineJob('flag-demo') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url("${GITHUB_REPO_URL}")
+                }
+                branches('*/main', '*/enable-*', '*/disable-*')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers {
+          scm('H/1 * * * *')
+        }
+      }
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"
