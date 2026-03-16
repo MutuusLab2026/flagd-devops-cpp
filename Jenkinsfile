@@ -28,15 +28,14 @@ pipeline {
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -w /build \
                         ubuntu:22.04 \
-                        bash -c "
+                        bash -c '
                             apt-get update && apt-get install -y --no-install-recommends \
                                 curl g++ git python3 zip unzip ca-certificates > /dev/null 2>&1 && \
-                            ARCH=\$(dpkg --print-architecture) && \
                             curl -sLo /usr/local/bin/bazel \
-                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-\${ARCH} && \
+                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-$(dpkg --print-architecture) && \
                             chmod +x /usr/local/bin/bazel && \
                             bazel build //src:log_demo --jobs=4
-                        "
+                        '
                 '''
             }
         }
@@ -68,15 +67,14 @@ pipeline {
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -w /build \
                         ubuntu:22.04 \
-                        bash -c "
+                        bash -c '
                             apt-get update && apt-get install -y --no-install-recommends \
                                 curl g++ git python3 zip unzip ca-certificates > /dev/null 2>&1 && \
-                            ARCH=\$(dpkg --print-architecture) && \
                             curl -sLo /usr/local/bin/bazel \
-                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-\${ARCH} && \
+                                https://github.com/bazelbuild/bazelisk/releases/download/v1.25.0/bazelisk-linux-$(dpkg --print-architecture) && \
                             chmod +x /usr/local/bin/bazel && \
                             bazel test //test:flagd_provider_test --test_output=all
-                        "
+                        '
                 '''
             }
         }
