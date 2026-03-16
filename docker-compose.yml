@@ -38,8 +38,9 @@ services:
       - .:/workspace:ro
     environment:
       - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
-      - GITHUB_REPO_URL=https://github.com/MutuusLab2026/flagd-devops-cpp.git
+      - GITHUB_REPO_URL=https://${GITHUB_TOKEN}@github.com/MutuusLab2026/flagd-devops-cpp.git
       - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD}
+      - HOST_WORKSPACE=${PWD}
 
 volumes:
   jenkins_data:

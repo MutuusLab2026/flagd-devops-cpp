@@ -3,16 +3,29 @@ pipeline {
 
     environment {
         WORKSPACE_DIR = '/workspace'
+        HOST_WORKSPACE_DIR = "${env.HOST_WORKSPACE}"
         IMAGE_TAG     = "${env.BUILD_NUMBER}"
     }
 
     stages {
+        stage('Check Environment') {
+            steps {
+                sh '''
+                    test -n "${HOST_WORKSPACE_DIR}" || { echo "HOST_WORKSPACE_DIR is not set"; exit 1; }
+                    echo "WORKSPACE_DIR=${WORKSPACE_DIR}"
+                    echo "HOST_WORKSPACE_DIR=${HOST_WORKSPACE_DIR}"
+                    docker --version
+                    cppcheck --version
+                '''
+            }
+        }
+
         stage('Build') {
             steps {
                 echo 'Building C++ backend with Bazel (inside Docker)...'
                 sh '''
                     docker run --rm \
-                        -v ${WORKSPACE_DIR}:/build \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
                         -w /build \
                         ubuntu:22.04 \
                         bash -c "
@@ -52,7 +65,7 @@ pipeline {
                 echo 'Running GoogleTest (3 test cases)...'
                 sh '''
                     docker run --rm \
-                        -v ${WORKSPACE_DIR}:/build \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
                         -w /build \
                         ubuntu:22.04 \
                         bash -c "
@@ -71,11 +84,12 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker images...'
-                sh '''
-                    cd ${WORKSPACE_DIR}
-                    docker build -t flag_demo-app:${IMAGE_TAG} .
-                    docker build -t flag_demo-frontend:${IMAGE_TAG} ./frontend
-                '''
+                dir("${WORKSPACE_DIR}") {
+                    sh '''
+                        docker build -t flag_demo-app:${IMAGE_TAG} .
+                        docker build -t flag_demo-frontend:${IMAGE_TAG} ./frontend
+                    '''
+                }
             }
         }
 

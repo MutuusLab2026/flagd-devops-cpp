@@ -2,15 +2,23 @@ FROM jenkins/jenkins:lts
 
 USER root
 
-# Install Docker CLI for pipeline Docker steps.
+# Install Docker CLI (binary) and cppcheck.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    docker.io cppcheck && \
-    rm -rf /var/lib/apt/lists/*
+    cppcheck curl gosu && \
+    rm -rf /var/lib/apt/lists/* && \
+    ARCH=$(uname -m) && \
+    curl -fsSL "https://download.docker.com/linux/static/stable/${ARCH}/docker-27.5.1.tgz" \
+    | tar xz --strip-components=1 -C /usr/local/bin docker/docker
 
 # Allow Jenkins to use Docker socket.
 RUN groupadd -f docker && usermod -aG docker jenkins
 
-USER jenkins
+# Fix docker socket permissions on startup.
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# entrypoint runs as root to fix docker.sock permissions, then drops to jenkins
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # Skip setup wizard and install required plugins.
 ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false"

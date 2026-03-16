@@ -14,6 +14,7 @@ Docker Desktop이 설치되어 있으면 바로 실행 가능합니다.
 
 > *classic 토큰을 발급을 추천합니다*
 
+
 1. GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)**
 2. **Generate new token (classic)** 클릭
 3. `repo` 권한 체크 → 토큰 생성
