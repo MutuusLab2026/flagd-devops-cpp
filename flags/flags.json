@@ -1,7 +1,7 @@
 {
   "flags": {
     "debug-mode": {
-      "defaultVariant": "off",
+      "defaultVariant": "on",
       "state": "ENABLED",
       "targeting": {},
       "variants": {
