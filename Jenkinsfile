@@ -55,7 +55,7 @@ pipeline {
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bazel build //src:log_demo --jobs=4
+                        bash -c "bazel build //src:log_demo --jobs=4 && chmod 755 bazel-bin/src/log_demo"
                 '''
             }
         }
