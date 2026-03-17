@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     environment {
         WORKSPACE_DIR = '/workspace'
         HOST_WORKSPACE_DIR = "${env.HOST_WORKSPACE}"
@@ -20,23 +24,6 @@ pipeline {
             }
         }
 
-        stage('Build & Test') {
-            steps {
-                echo 'Building and testing C++ backend with Bazel...'
-                sh '''
-                    docker run --rm \
-                        -v ${HOST_WORKSPACE_DIR}:/build \
-                        -v bazel_cache:/root/.cache/bazel \
-                        -w /build \
-                        flag_demo-builder:latest \
-                        bash -c "
-                            bazel build //src:log_demo --jobs=4 && \
-                            bazel test //test:flagd_provider_test --test_output=all
-                        "
-                '''
-            }
-        }
-
         stage('Cppcheck') {
             steps {
                 echo 'Running static analysis with Cppcheck...'
@@ -50,9 +37,37 @@ pipeline {
                         --xml --xml-version=2 \
                         ${WORKSPACE_DIR}/src/provider/flagd_provider.cpp \
                         ${WORKSPACE_DIR}/src/main.cpp \
-                        2> cppcheck-result.xml || true
+                        2> cppcheck-result.xml
                 '''
                 echo 'Cppcheck analysis complete.'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building C++ backend with Bazel...'
+                sh '''
+                    docker run --rm \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
+                        -v bazel_cache:/root/.cache/bazel \
+                        -w /build \
+                        flag_demo-builder:latest \
+                        bazel build //src:log_demo --jobs=4
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running tests with Bazel...'
+                sh '''
+                    docker run --rm \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
+                        -v bazel_cache:/root/.cache/bazel \
+                        -w /build \
+                        flag_demo-builder:latest \
+                        bazel test //test:flagd_provider_test --test_output=all
+                '''
             }
         }
 
