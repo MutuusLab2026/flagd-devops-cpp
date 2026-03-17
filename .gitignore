@@ -21,3 +21,7 @@ Docs/
 
 # OpenFeature SDK (auto-downloaded via git_override)
 cpp-sdk/
+
+# Runtime flag artifact (managed by Jenkins pipeline)
+flags/active_flags.json
+/log_demo

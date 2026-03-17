@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    triggers {
-        pollSCM('* * * * *')
-    }
-
     environment {
         WORKSPACE_DIR = '/workspace'
         HOST_WORKSPACE_DIR = "${env.HOST_WORKSPACE}"
@@ -20,6 +16,11 @@ pipeline {
                     echo "HOST_WORKSPACE_DIR=${HOST_WORKSPACE_DIR}"
                     docker --version
                     cppcheck --version
+
+                    if [ ! -f ${WORKSPACE_DIR}/flags/active_flags.json ]; then
+                        cp ${WORKSPACE_DIR}/flags/flags.json ${WORKSPACE_DIR}/flags/active_flags.json
+                        echo "Bootstrapped active_flags.json from flags.json"
+                    fi
                 '''
             }
         }
@@ -59,7 +60,7 @@ pipeline {
             }
         }
 
-        stage('Test') {
+        stage('GoogleTest') {
             steps {
                 echo 'Running tests with Bazel...'
                 sh '''
@@ -76,6 +77,9 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker images...'
+                sh '''
+                    cp ${WORKSPACE_DIR}/bazel-bin/src/log_demo ${WORKSPACE_DIR}/log_demo
+                '''
                 dir("${WORKSPACE_DIR}") {
                     sh '''
                         docker build -t flag_demo-app:${IMAGE_TAG} .
@@ -87,12 +91,13 @@ pipeline {
 
         stage('Flag Sync') {
             steps {
-                echo 'Syncing flags.json to Flagd...'
+                echo 'Syncing flags.json to active_flags.json for Flagd...'
                 sh '''
-                    echo "Current flag configuration:"
+                    echo "Deploying flag configuration:"
                     cat ${WORKSPACE_DIR}/flags/flags.json
+                    cp ${WORKSPACE_DIR}/flags/flags.json ${WORKSPACE_DIR}/flags/active_flags.json
                     echo ""
-                    echo "Flagd will auto-detect file changes via volume mount."
+                    echo "Flag sync complete. Flagd will auto-detect the change."
                 '''
             }
         }
@@ -124,7 +129,7 @@ pipeline {
             echo 'Pipeline completed successfully! Flag changes deployed.'
         }
         failure {
-            echo 'Pipeline failed. Flag changes NOT deployed.'
+            echo 'Pipeline failed. Flag changes NOT deployed - active_flags.json unchanged.'
         }
     }
 }

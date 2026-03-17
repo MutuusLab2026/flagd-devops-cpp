@@ -2,6 +2,7 @@ configuration-as-code:latest
 workflow-aggregator:latest
 blueocean:latest
 git:latest
+github:latest
 docker-workflow:latest
 pipeline-stage-view:latest
 warnings-ng:latest

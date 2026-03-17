@@ -1,9 +1,12 @@
 #ifndef FLAG_DEMO_SRC_PROVIDER_FLAGD_PROVIDER_H_
 #define FLAG_DEMO_SRC_PROVIDER_FLAGD_PROVIDER_H_
 
+#include <memory>
 #include <string>
 
 #include "openfeature/provider.h"
+#include "src/metrics/flag_metrics.h"
+#include "src/provider/http_client.h"
 
 namespace flagdemo {
 
@@ -11,7 +14,8 @@ namespace flagdemo {
 // to resolve feature flag values.
 class FlagdProvider : public openfeature::FeatureProvider {
  public:
-  FlagdProvider(std::string host, int port);
+  FlagdProvider(std::unique_ptr<IHttpClient> http_client,
+                std::shared_ptr<FlagMetrics> metrics);
   ~FlagdProvider() override = default;
 
   openfeature::Metadata GetMetadata() const override;
@@ -37,8 +41,8 @@ class FlagdProvider : public openfeature::FeatureProvider {
       const openfeature::EvaluationContext& ctx) override;
 
  private:
-  std::string host_;
-  int port_;
+  std::unique_ptr<IHttpClient> http_client_;
+  std::shared_ptr<FlagMetrics> metrics_;
 };
 
 }  // namespace flagdemo

@@ -15,7 +15,9 @@
 #include "httplib.h"
 #include "nlohmann/json.hpp"
 #include "openfeature/openfeature_api.h"
+#include "src/metrics/flag_metrics.h"
 #include "src/provider/flagd_provider.h"
+#include "src/provider/httplib_client.h"
 
 namespace {
 
@@ -137,9 +139,12 @@ int main() {
   std::cout << "Connecting to flagd at " << flagd_host << ":" << flagd_port
             << std::endl;
 
-  // Set up OpenFeature with FlagdProvider.
-  auto provider =
-      std::make_shared<flagdemo::FlagdProvider>(flagd_host, flagd_port);
+  // Set up OpenFeature with FlagdProvider + Prometheus metrics.
+  auto metrics = std::make_shared<flagdemo::FlagMetrics>();
+  auto http_client =
+      std::make_unique<flagdemo::HttplibClient>(flagd_host, flagd_port);
+  auto provider = std::make_shared<flagdemo::FlagdProvider>(
+      std::move(http_client), metrics);
   auto& api = openfeature::OpenFeatureAPI::GetInstance();
   api.SetProviderAndWait(provider);
   auto client = api.GetClient();
@@ -261,6 +266,12 @@ int main() {
                res.set_content(response.dump(), "application/json");
              }
            });
+
+  // GET /metrics — Prometheus scrape endpoint.
+  svr.Get("/metrics", [&metrics](const httplib::Request&,
+                                 httplib::Response& res) {
+    res.set_content(metrics->Serialize(), "text/plain; version=0.0.4");
+  });
 
   std::cout << "Server starting on port 8080..." << std::endl;
   svr.listen("0.0.0.0", 8080);

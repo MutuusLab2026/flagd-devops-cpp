@@ -17,6 +17,9 @@ jenkins:
 jobs:
   - script: >
       pipelineJob('flag-demo') {
+        triggers {
+          scm('* * * * *')
+        }
         definition {
           cpsScm {
             scm {
@@ -29,9 +32,6 @@ jobs:
             }
             scriptPath('Jenkinsfile')
           }
-        }
-        triggers {
-          scm('H/1 * * * *')
         }
       }
 

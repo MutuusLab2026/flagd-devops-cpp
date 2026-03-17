@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "httplib.h"
 #include "nlohmann/json.hpp"
 #include "openfeature/error_code.h"
 #include "openfeature/flag_metadata.h"
@@ -25,8 +24,9 @@ openfeature::Reason ParseReason(const std::string& reason_str) {
 
 }  // namespace
 
-FlagdProvider::FlagdProvider(std::string host, int port)
-    : host_(std::move(host)), port_(port) {}
+FlagdProvider::FlagdProvider(std::unique_ptr<IHttpClient> http_client,
+                             std::shared_ptr<FlagMetrics> metrics)
+    : http_client_(std::move(http_client)), metrics_(std::move(metrics)) {}
 
 openfeature::Metadata FlagdProvider::GetMetadata() const {
   return openfeature::Metadata{"flagd-http-provider"};
@@ -35,20 +35,15 @@ openfeature::Metadata FlagdProvider::GetMetadata() const {
 std::unique_ptr<openfeature::BoolResolutionDetails>
 FlagdProvider::GetBooleanEvaluation(std::string_view flag, bool default_value,
                                     const openfeature::EvaluationContext& ctx) {
-  httplib::Client cli(host_, port_);
-  cli.set_connection_timeout(3);
-  cli.set_read_timeout(3);
-
   nlohmann::json request_body;
   request_body["flagKey"] = std::string(flag);
   request_body["context"] = nlohmann::json::object();
 
-  auto res = cli.Post(
-      "/flagd.evaluation.v1.Service/ResolveBoolean",
-      request_body.dump(),
-      "application/json");
+  auto res = http_client_->Post(
+      "/flagd.evaluation.v1.Service/ResolveBoolean", request_body.dump());
 
   if (!res || res->status != 200) {
+    metrics_->RecordError(std::string(flag), "kGeneral");
     return std::make_unique<openfeature::BoolResolutionDetails>(
         default_value, openfeature::Reason::kError, std::nullopt,
         openfeature::FlagMetadata(), openfeature::ErrorCode::kGeneral,
@@ -61,10 +56,14 @@ FlagdProvider::GetBooleanEvaluation(std::string_view flag, bool default_value,
     std::string variant = json.at("variant").get<std::string>();
     std::string reason_str = json.at("reason").get<std::string>();
 
+    metrics_->RecordEvaluation(std::string(flag), reason_str, value);
+    metrics_->SetFlagStatus(value);
+
     return std::make_unique<openfeature::BoolResolutionDetails>(
         value, ParseReason(reason_str), variant, openfeature::FlagMetadata(),
         std::nullopt, std::nullopt);
   } catch (const std::exception& e) {
+    metrics_->RecordError(std::string(flag), "kParseError");
     return std::make_unique<openfeature::BoolResolutionDetails>(
         default_value, openfeature::Reason::kError, std::nullopt,
         openfeature::FlagMetadata(), openfeature::ErrorCode::kParseError,

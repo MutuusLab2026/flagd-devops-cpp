@@ -4,7 +4,7 @@ services:
     ports:
       - "8013:8013"
     volumes:
-      - ./flags/flags.json:/etc/flagd/flags.json
+      - ./flags/active_flags.json:/etc/flagd/flags.json
     command: start --uri file:/etc/flagd/flags.json
 
   app:
@@ -16,7 +16,7 @@ services:
       - FLAGD_PORT=8013
       - FLAGS_PATH=/etc/flagd/flags.json
     volumes:
-      - ./flags/flags.json:/etc/flagd/flags.json
+      - ./flags/active_flags.json:/etc/flagd/flags.json
     depends_on:
       - flagd
 
@@ -26,6 +26,29 @@ services:
       - "3000:3000"
     depends_on:
       - app
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus
 
   builder:
     build: ./builder
@@ -41,6 +64,7 @@ services:
       - jenkins_data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - .:/workspace
+      - ./jenkins/casc.yaml:/var/jenkins_home/casc.yaml
     environment:
       - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
       - GITHUB_REPO_URL=https://${GITHUB_TOKEN}@github.com/MutuusLab2026/flagd-devops-cpp.git
@@ -50,3 +74,4 @@ services:
 volumes:
   jenkins_data:
   bazel_cache:
+  grafana_data:
