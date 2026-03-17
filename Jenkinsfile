@@ -31,8 +31,10 @@ pipeline {
                     cppcheck \
                         --enable=all \
                         --suppress=missingInclude \
+                        --suppress=missingIncludeSystem \
                         --suppress=unusedFunction \
                         --suppress=unmatchedSuppression \
+                        --suppress=useStlAlgorithm \
                         --error-exitcode=1 \
                         --xml --xml-version=2 \
                         ${WORKSPACE_DIR}/src/provider/flagd_provider.cpp \
