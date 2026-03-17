@@ -55,7 +55,7 @@ pipeline {
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bash -c "bazel build //src:log_demo --jobs=4 && chmod 755 bazel-bin/src/log_demo"
+                        bash -c "bazel build //src:log_demo --jobs=4 && cp bazel-bin/src/log_demo /build/log_demo && chmod 755 /build/log_demo"
                 '''
             }
         }
@@ -77,9 +77,6 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker images...'
-                sh '''
-                    cp ${WORKSPACE_DIR}/bazel-bin/src/log_demo ${WORKSPACE_DIR}/log_demo
-                '''
                 dir("${WORKSPACE_DIR}") {
                     sh '''
                         docker build -t flag_demo-app:${IMAGE_TAG} .
