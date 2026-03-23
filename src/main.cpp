@@ -161,46 +161,6 @@ int main() {
             res.set_content(response.dump(), "application/json");
           });
 
-  // POST /api/flag/toggle — toggle adas-v2 in flags.json.
-  svr.Post("/api/flag/toggle",
-           [](const httplib::Request&, httplib::Response& res) {
-             const std::string flags_path =
-                 ReadEnv("FLAGS_PATH", "/etc/flagd/flags.json");
-             try {
-               std::ifstream ifs(flags_path);
-               if (!ifs.is_open()) {
-                 throw std::runtime_error("Cannot open " + flags_path);
-               }
-               json flags_json;
-               ifs >> flags_json;
-               ifs.close();
-
-               auto& variant =
-                   flags_json["flags"]["adas-v2"]["defaultVariant"];
-               const std::string current   = variant.get<std::string>();
-               const std::string new_value = (current == "off") ? "on" : "off";
-               variant = new_value;
-
-               std::ofstream ofs(flags_path);
-               if (!ofs.is_open()) {
-                 throw std::runtime_error("Cannot write " + flags_path);
-               }
-               ofs << flags_json.dump(2);
-               ofs.close();
-
-               json response;
-               response["success"]   = true;
-               response["new_value"] = new_value;
-               res.set_content(response.dump(), "application/json");
-             } catch (const std::exception& e) {
-               json response;
-               response["success"] = false;
-               response["error"]   = e.what();
-               res.status = 500;
-               res.set_content(response.dump(), "application/json");
-             }
-           });
-
   // GET /metrics — Prometheus scrape endpoint.
   svr.Get("/metrics", [&metrics](const httplib::Request&,
                                  httplib::Response& res) {

@@ -263,18 +263,5 @@ setInterval(() => {
   el.textContent = keysHeld['ArrowUp'] ? '▲ 전진' : '■ 정지';
 }, 100);
 
-// ─── Toggle Button ────────────────────────────────────────────────────────────
-
-document.getElementById('toggle-btn').addEventListener('click', () => {
-  const btn = document.getElementById('toggle-btn');
-  btn.disabled = true;
-  fetch('/api/flag/toggle', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-  })
-    .then(res => res.json())
-    .then(() => pollVehicleState())
-    .catch(() => {})
-    .finally(() => { btn.disabled = false; });
-});
+// Flag 변경은 Jenkins 파이프라인을 통해 이루어집니다.
+// flags.json 수정 → git push → Jenkins 자동 실행 → Flagd 반영
