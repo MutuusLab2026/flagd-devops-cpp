@@ -1,29 +1,51 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenFeature Log Level Demo</title>
+  <title>ADAS Obstacle Avoidance Demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
-    <h1>OpenFeature Log Level Demo</h1>
+    <h1>ADAS Obstacle Avoidance Demo</h1>
 
-    <div class="flag-status" id="flag-status">
-      <span class="flag-label">debug-mode:</span>
+    <div class="flag-status">
+      <span class="flag-label">adas-v2:</span>
       <span class="flag-indicator off" id="flag-indicator">OFF</span>
-      <button class="toggle-btn" id="toggle-btn">Toggle</button>
+      <button class="toggle-btn" id="toggle-btn">Toggle Flag</button>
     </div>
 
-    <div class="stats" id="stats">
-      <span class="stat stat-error">ERROR: <strong id="count-error">0</strong></span>
-      <span class="stat stat-warn">WARN: <strong id="count-warn">0</strong></span>
-      <span class="stat stat-info">INFO: <strong id="count-info">0</strong></span>
-      <span class="stat stat-debug">DEBUG: <strong id="count-debug">0</strong></span>
+    <div class="canvas-wrapper" id="canvas-wrapper">
+      <canvas id="road-canvas" width="800" height="480"></canvas>
+      <div class="warning-overlay" id="warning-overlay">💥 COLLISION</div>
+      <div class="avoid-overlay"  id="avoid-overlay"> AUTO-AVOID</div>
     </div>
 
-    <div class="log-viewer" id="log-viewer"></div>
+    <div class="status-panel">
+      <div class="status-item">
+        <span class="status-key">lane</span>
+        <span class="status-val" id="stat-lane">1</span>
+      </div>
+      <div class="status-item">
+        <span class="status-key">action</span>
+        <span class="status-val" id="stat-action">—</span>
+      </div>
+      <div class="status-item">
+        <span class="status-key">severity</span>
+        <span class="status-val" id="stat-severity">—</span>
+      </div>
+      <div class="status-item">
+        <span class="status-key">adas-v2</span>
+        <span class="status-val" id="stat-flag">OFF</span>
+      </div>
+      <div class="status-item">
+        <span class="status-key">speed</span>
+        <span class="status-val" id="stat-speed">■ 정지</span>
+      </div>
+    </div>
+
+    <div class="keyboard-hint">← → 차선 변경 &nbsp;|&nbsp; ↑ 전진 (그리드 이동)</div>
   </div>
 
   <script src="app.js"></script>

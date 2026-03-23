@@ -1,3 +1,5 @@
 bazel-*
 .git
 Docs
+adas_demo
+log_demo

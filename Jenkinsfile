@@ -2,9 +2,9 @@ pipeline {
     agent any
 
     environment {
-        WORKSPACE_DIR = '/workspace'
+        WORKSPACE_DIR     = '/workspace'
         HOST_WORKSPACE_DIR = "${env.HOST_WORKSPACE}"
-        IMAGE_TAG     = "${env.BUILD_NUMBER}"
+        IMAGE_TAG         = "${env.BUILD_NUMBER}"
     }
 
     stages {
@@ -25,6 +25,22 @@ pipeline {
             }
         }
 
+        stage('Build') {
+            steps {
+                echo 'Building C++ backend with Bazel...'
+                sh '''
+                    docker run --rm \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
+                        -v bazel_cache:/root/.cache/bazel \
+                        -w /build \
+                        flag_demo-builder:latest \
+                        bash -c "bazel build //src:adas_demo --jobs=4 \
+                            && cp bazel-bin/src/adas_demo /build/adas_demo \
+                            && chmod 755 /build/adas_demo"
+                '''
+            }
+        }
+
         stage('Cppcheck') {
             steps {
                 echo 'Running static analysis with Cppcheck...'
@@ -38,39 +54,56 @@ pipeline {
                         --suppress=useStlAlgorithm \
                         --error-exitcode=1 \
                         --xml --xml-version=2 \
-                        ${WORKSPACE_DIR}/src/provider/flagd_provider.cpp \
-                        ${WORKSPACE_DIR}/src/main.cpp \
+                        ${WORKSPACE_DIR}/src/ \
                         2> cppcheck-result.xml
                 '''
                 echo 'Cppcheck analysis complete.'
             }
-        }
-
-        stage('Build') {
-            steps {
-                echo 'Building C++ backend with Bazel...'
-                sh '''
-                    docker run --rm \
-                        -v ${HOST_WORKSPACE_DIR}:/build \
-                        -v bazel_cache:/root/.cache/bazel \
-                        -w /build \
-                        flag_demo-builder:latest \
-                        bash -c "bazel build //src:log_demo --jobs=4 && cp bazel-bin/src/log_demo /build/log_demo && chmod 755 /build/log_demo"
-                '''
+            post {
+                always {
+                    recordIssues(
+                        tools: [cppCheck(pattern: 'cppcheck-result.xml')]
+                    )
+                }
             }
         }
 
         stage('GoogleTest') {
             steps {
-                echo 'Running tests with Bazel...'
+                echo 'Running unit tests with Bazel...'
+                sh '''
+                    mkdir -p ${HOST_WORKSPACE_DIR}/test-results
+                    docker run --rm \
+                        -v ${HOST_WORKSPACE_DIR}:/build \
+                        -v bazel_cache:/root/.cache/bazel \
+                        -w /build \
+                        flag_demo-builder:latest \
+                        bazel test //test:all \
+                            --test_output=all \
+                            --test_arg=--gtest_output=xml:/build/test-results/
+                '''
+            }
+            post {
+                always {
+                    junit 'test-results/**/*.xml'
+                }
+            }
+        }
+
+        stage('Coverage') {
+            steps {
+                echo 'Running code coverage...'
                 sh '''
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bazel test //test:flagd_provider_test --test_output=all
+                        bazel coverage //test:all \
+                            --combined_report=lcov \
+                            --instrumentation_filter="//src[/:]"
                 '''
+                echo 'Coverage complete.'
             }
         }
 

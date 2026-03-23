@@ -8,7 +8,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "debug-mode Flag 상태",
+      "title": "adas-v2 Flag 상태",
       "type": "stat",
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "options": {
@@ -23,8 +23,8 @@
       "targets": [
         {
           "datasource": "Prometheus",
-          "expr": "flagd_debug_mode_status",
-          "legendFormat": "debug-mode"
+          "expr": "flagd_adas_v2_status",
+          "legendFormat": "adas-v2"
         }
       ]
     },

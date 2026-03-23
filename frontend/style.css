@@ -6,13 +6,13 @@
 
 body {
   font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-  background: #f5f5f5;
+  background: #1e1e1e;
   color: #d4d4d4;
   min-height: 100vh;
 }
 
 .container {
-  max-width: 960px;
+  max-width: 860px;
   margin: 0 auto;
   padding: 24px;
 }
@@ -22,6 +22,8 @@ h1 {
   color: #569cd6;
   margin-bottom: 16px;
 }
+
+/* ─── Flag Status Bar ──────────────────────────────────────── */
 
 .flag-status {
   display: flex;
@@ -67,55 +69,90 @@ h1 {
   font-size: 13px;
 }
 
-.toggle-btn:hover {
-  background: #1177bb;
+.toggle-btn:hover    { background: #1177bb; }
+.toggle-btn:disabled { background: #555; cursor: not-allowed; }
+
+/* ─── Canvas Wrapper ───────────────────────────────────────── */
+
+.canvas-wrapper {
+  position: relative;
+  border: 3px solid #444;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.toggle-btn:disabled {
-  background: #555;
-  cursor: not-allowed;
+.canvas-wrapper.collision {
+  border-color: #f44747;
+  box-shadow: 0 0 24px rgba(244, 71, 71, 0.55);
 }
 
-.stats {
+.canvas-wrapper.avoid {
+  border-color: #4ec9b0;
+  box-shadow: 0 0 16px rgba(76, 201, 176, 0.35);
+}
+
+#road-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ─── Overlays ──────────────────────────────────────────────── */
+
+.warning-overlay,
+.avoid-overlay {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  font-weight: bold;
+  padding: 14px 32px;
+  border-radius: 8px;
+  pointer-events: none;
+  animation: pulse 0.55s ease-in-out infinite alternate;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.warning-overlay { background: rgba(183, 28, 28, 0.88); }
+.avoid-overlay   { background: rgba(27, 94, 32, 0.85); }
+
+@keyframes pulse {
+  from { opacity: 0.82; transform: translate(-50%, -50%) scale(1.00); }
+  to   { opacity: 1.00; transform: translate(-50%, -50%) scale(1.03); }
+}
+
+/* ─── Status Panel ─────────────────────────────────────────── */
+
+.status-panel {
   display: flex;
-  gap: 16px;
+  gap: 24px;
+  flex-wrap: wrap;
   padding: 10px 16px;
   background: #252526;
   border-radius: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   font-size: 13px;
 }
 
-.stat-error { color: #f44747; }
-.stat-warn  { color: #cca700; }
-.stat-info  { color: #4ec9b0; }
-.stat-debug { color: #808080; }
-
-.log-viewer {
-  background: #1a1a1a;
-  border: 1px solid #333;
-  border-radius: 6px;
-  padding: 12px;
-  height: calc(100vh - 220px);
-  overflow-y: auto;
-  font-size: 13px;
-  line-height: 1.6;
+.status-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
-.log-entry {
-  white-space: pre;
-}
+.status-key { color: #9cdcfe; }
+.status-val { color: #4ec9b0; font-weight: bold; }
 
-.log-entry.ERROR .log-level { color: #f44747; font-weight: bold; }
-.log-entry.WARN  .log-level { color: #cca700; }
-.log-entry.INFO  .log-level { color: #4ec9b0; }
-.log-entry.DEBUG .log-level { color: #808080; }
+/* ─── Keyboard Hint ────────────────────────────────────────── */
 
-.log-entry.ERROR .log-msg { color: #f44747; }
-.log-entry.WARN  .log-msg { color: #d4d4d4; }
-.log-entry.INFO  .log-msg { color: #d4d4d4; }
-.log-entry.DEBUG .log-msg { color: #808080; }
-
-.log-ts {
-  color: #666;
+.keyboard-hint {
+  text-align: center;
+  color: #555;
+  font-size: 12px;
+  padding: 4px 0;
 }

@@ -1,6 +1,6 @@
 {
   "flags": {
-    "debug-mode": {
+    "adas-v2": {
       "defaultVariant": "off",
       "state": "ENABLED",
       "targeting": {},

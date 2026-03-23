@@ -27,8 +27,8 @@ class FlagMetrics {
                            .Help("Total number of flag evaluation errors")
                            .Register(*registry_)),
         flag_status_(prometheus::BuildGauge()
-                         .Name("flagd_debug_mode_status")
-                         .Help("Current debug-mode flag value (1=on, 0=off)")
+                         .Name("flagd_adas_v2_status")
+                         .Help("Current adas-v2 flag value (1=on, 0=off)")
                          .Register(*registry_)) {
     // Initialize gauge so it appears in /metrics from the start.
     flag_status_.Add({}).Set(0.0);

@@ -13,7 +13,7 @@ TEST(FlagMetricsTest, InitialSerialize_ContainsGaugeZero) {
   FlagMetrics metrics;
   std::string output = metrics.Serialize();
 
-  EXPECT_NE(output.find("flagd_debug_mode_status"), std::string::npos);
+  EXPECT_NE(output.find("flagd_adas_v2_status"), std::string::npos);
 }
 
 // 2. RecordEvaluation — 카운터 증가 후 직렬화 확인
@@ -49,7 +49,7 @@ TEST(FlagMetricsTest, SetFlagStatus_UpdatesGauge) {
 
   metrics.SetFlagStatus(true);
   std::string on_output = metrics.Serialize();
-  EXPECT_NE(on_output.find("flagd_debug_mode_status"), std::string::npos);
+  EXPECT_NE(on_output.find("flagd_adas_v2_status"), std::string::npos);
   EXPECT_NE(on_output.find("1"), std::string::npos);
 
   metrics.SetFlagStatus(false);
@@ -71,7 +71,7 @@ TEST(FlagMetricsTest, Serialize_ContainsPrometheusHeaders) {
             std::string::npos);
   EXPECT_NE(output.find("# HELP flagd_evaluation_errors_total"),
             std::string::npos);
-  EXPECT_NE(output.find("# TYPE flagd_debug_mode_status gauge"),
+  EXPECT_NE(output.find("# TYPE flagd_adas_v2_status gauge"),
             std::string::npos);
 }
 

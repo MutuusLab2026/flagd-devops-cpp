@@ -127,7 +127,7 @@ TEST_F(FlagdProviderTest, Evaluation_RecordsMetrics) {
   std::string output = metrics_->Serialize();
   EXPECT_NE(output.find("flagd_evaluation_total"), std::string::npos);
   EXPECT_NE(output.find("STATIC"), std::string::npos);
-  EXPECT_NE(output.find("flagd_debug_mode_status"), std::string::npos);
+  EXPECT_NE(output.find("flagd_adas_v2_status"), std::string::npos);
 }
 
 }  // namespace
