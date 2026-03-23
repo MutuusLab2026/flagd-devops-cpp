@@ -159,7 +159,12 @@ pipeline {
             echo 'Pipeline completed successfully! Flag changes deployed.'
         }
         failure {
-            echo 'Pipeline failed. Flag changes NOT deployed - active_flags.json unchanged.'
+            echo 'Pipeline failed. Forcing adas-v2 OFF for safety...'
+            sh '''
+                echo '{"flags":{"adas-v2":{"defaultVariant":"off","state":"ENABLED","variants":{"off":false,"on":true},"targeting":{}}}}' \
+                    > ${WORKSPACE_DIR}/flags/active_flags.json
+                echo "adas-v2 forced OFF. Flagd will auto-detect the change."
+            '''
         }
     }
 }
