@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="5" failures="0" disabled="0" errors="0" time="0." timestamp="2026-03-24T07:22:45.804" name="AllTests">
+  <testsuite name="FeatureGateTest" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-03-24T07:22:45.804">
+    <testcase name="FlagContract_ClientReturnsTrue_EnabledTrue" file="test/feature_gate_test.cpp" line="55" status="run" result="completed" time="0." timestamp="2026-03-24T07:22:45.804" classname="FeatureGateTest" />
+    <testcase name="FlagContract_ClientReturnsFalse_EnabledFalse" file="test/feature_gate_test.cpp" line="72" status="run" result="completed" time="0." timestamp="2026-03-24T07:22:45.804" classname="FeatureGateTest" />
+    <testcase name="Fallback_ConnectionFailure_ReturnsFalse" file="test/feature_gate_test.cpp" line="92" status="run" result="completed" time="0." timestamp="2026-03-24T07:22:45.804" classname="FeatureGateTest" />
+    <testcase name="Fallback_ClientThrows_ReturnsFalse" file="test/feature_gate_test.cpp" line="112" status="run" result="completed" time="0." timestamp="2026-03-24T07:22:45.804" classname="FeatureGateTest" />
+    <testcase name="FlagContract_DefaultValueIsFalse_SafeDefault" file="test/feature_gate_test.cpp" line="128" status="run" result="completed" time="0." timestamp="2026-03-24T07:22:45.804" classname="FeatureGateTest" />
+  </testsuite>
+</testsuites>

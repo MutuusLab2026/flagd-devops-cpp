@@ -130,4 +130,57 @@ TEST_F(FlagdProviderTest, Evaluation_RecordsMetrics) {
   EXPECT_NE(output.find("flagd_adas_v2_status"), std::string::npos);
 }
 
+// ─────────────────────────────────────────────
+// Fallback_Non200Status_ReturnsDefaultWithError
+// Gate: Gate 2 | 분기(4) Flag Read 실패 — non-200 응답 경로
+// Fail Oracle: 500 응답에서 기본값 미반환 시 FAIL
+// 위험: HTTP 4xx/5xx에서 fallback 실패 → 예외 전파 → 서비스 크래시
+// ─────────────────────────────────────────────
+TEST_F(FlagdProviderTest, Fallback_Non200Status_ReturnsDefaultWithError) {
+  auto mock = std::make_unique<MockHttpClient>();
+  EXPECT_CALL(*mock, Post(_, _))
+      .WillOnce(Return(HttpResponse{500, "Internal Server Error"}));
+
+  FlagdProvider provider(std::move(mock), metrics_);
+  auto result = provider.GetBooleanEvaluation("debug-mode", false, empty_ctx_);
+
+  EXPECT_FALSE(result->GetValue());
+  EXPECT_EQ(result->GetReason(), Reason::kError);
+  EXPECT_EQ(result->GetErrorCode(), openfeature::ErrorCode::kGeneral);
+}
+
+// ─────────────────────────────────────────────
+// Fallback_ErrorReason_ParsedCorrectly
+// Gate: Gate 2 | 분기(1) — ParseReason "ERROR" 분기 커버
+// ─────────────────────────────────────────────
+TEST_F(FlagdProviderTest, Fallback_ErrorReason_ParsedCorrectly) {
+  auto mock = std::make_unique<MockHttpClient>();
+  EXPECT_CALL(*mock, Post(_, _))
+      .WillOnce(Return(HttpResponse{
+          200, R"({"value":false,"variant":"off","reason":"ERROR"})"}));
+
+  FlagdProvider provider(std::move(mock), metrics_);
+  auto result = provider.GetBooleanEvaluation("debug-mode", false, empty_ctx_);
+
+  EXPECT_FALSE(result->GetValue());
+  EXPECT_EQ(result->GetReason(), Reason::kError);
+}
+
+// ─────────────────────────────────────────────
+// Fallback_UnknownReason_ParsedAsUnknown
+// Gate: Gate 2 | 분기(1) — ParseReason fallthrough 커버
+// ─────────────────────────────────────────────
+TEST_F(FlagdProviderTest, Fallback_UnknownReason_ParsedAsUnknown) {
+  auto mock = std::make_unique<MockHttpClient>();
+  EXPECT_CALL(*mock, Post(_, _))
+      .WillOnce(Return(HttpResponse{
+          200, R"({"value":true,"variant":"on","reason":"SOMETHING_NEW"})"}));
+
+  FlagdProvider provider(std::move(mock), metrics_);
+  auto result = provider.GetBooleanEvaluation("debug-mode", false, empty_ctx_);
+
+  EXPECT_TRUE(result->GetValue());
+  EXPECT_EQ(result->GetReason(), Reason::kUnknown);
+}
+
 }  // namespace

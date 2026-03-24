@@ -27,6 +27,11 @@ services:
     depends_on:
       - app
 
+  pushgateway:
+    image: prom/pushgateway:latest
+    ports:
+      - "9091:9091"
+
   prometheus:
     image: prom/prometheus:latest
     ports:
@@ -35,6 +40,7 @@ services:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
     depends_on:
       - app
+      - pushgateway
 
   grafana:
     image: grafana/grafana:latest

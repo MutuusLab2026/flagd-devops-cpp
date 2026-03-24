@@ -6,3 +6,8 @@ scrape_configs:
     static_configs:
       - targets: ["app:8080"]
     metrics_path: /metrics
+
+  - job_name: "jenkins_quality_gates"
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]

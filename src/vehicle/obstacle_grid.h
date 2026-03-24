@@ -3,6 +3,9 @@
 
 #include <vector>
 
+class ObstacleGridTest;
+class AdasControllerTest;
+
 namespace flagdemo::vehicle {
 
 struct Cell {
@@ -33,6 +36,9 @@ class ObstacleGrid {
   GridResult Evaluate(int current_lane, bool adas_enabled);
 
  private:
+  friend class ::ObstacleGridTest;
+  friend class ::AdasControllerTest;
+
   // DFS: (row,col) → row==kRows-1 도달 목표
   bool DfsFind(int row, int col, std::vector<Cell>& path);
   bool IsValid(int row, int col) const;
