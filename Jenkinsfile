@@ -73,7 +73,7 @@ pipeline {
             steps {
                 echo 'Running unit tests with Bazel...'
                 sh '''
-                    mkdir -p ${HOST_WORKSPACE_DIR}/test-results
+                    mkdir -p ${WORKSPACE_DIR}/test-results
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -v bazel_cache:/root/.cache/bazel \
@@ -82,6 +82,7 @@ pipeline {
                         bazel test //test:all \
                             --test_output=all \
                             --test_arg=--gtest_output=xml:/build/test-results/
+                    cp -r ${WORKSPACE_DIR}/test-results ./test-results 2>/dev/null || true
                 '''
             }
             post {
@@ -148,10 +149,10 @@ pipeline {
                     docker tag flag_demo-frontend:${IMAGE_TAG} flag_demo-frontend:latest
 
                     echo "Restarting app container..."
-                    docker restart flag_demo-app-1 || true
+                    docker restart flagd-devops-cpp-app-1 || true
 
                     echo "Restarting frontend container..."
-                    docker restart flag_demo-frontend-1 || true
+                    docker restart flagd-devops-cpp-frontend-1 || true
 
                     echo "Deployment complete. Services available at:"
                     echo "  - Frontend: http://localhost:3000"
