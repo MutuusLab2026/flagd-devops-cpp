@@ -201,7 +201,7 @@ pipeline {
                     docker tag flag_demo-frontend:${IMAGE_TAG} flag_demo-frontend:latest
 
                     echo "Redeploying app and frontend with new images..."
-                    docker-compose -f ${WORKSPACE_DIR}/docker-compose.yml up -d --no-deps app frontend
+                    docker compose -f ${WORKSPACE_DIR}/docker-compose.yml up -d --no-deps app frontend
 
                     echo "Deployment complete. Services available at:"
                     echo "  - Frontend: http://localhost:3000"
