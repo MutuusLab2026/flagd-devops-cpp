@@ -8,7 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/* && \
     ARCH=$(uname -m) && \
     curl -fsSL "https://download.docker.com/linux/static/stable/${ARCH}/docker-27.5.1.tgz" \
-    | tar xz --strip-components=1 -C /usr/local/bin docker/docker
+    | tar xz --strip-components=1 -C /usr/local/bin docker/docker && \
+    COMPOSE_ARCH=$([ "$ARCH" = "x86_64" ] && echo "x86_64" || echo "aarch64") && \
+    mkdir -p /usr/local/lib/docker/cli-plugins && \
+    curl -fsSL "https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-${COMPOSE_ARCH}" \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose && \
+    chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
 # Allow Jenkins to use Docker socket.
 RUN groupadd -f docker && usermod -aG docker jenkins
