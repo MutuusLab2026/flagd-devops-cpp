@@ -46,15 +46,14 @@
     },
     {
       "id": 5,
-      "title": "QG 게이트 상태",
+      "title": "Build",
       "type": "stat",
-      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 12 },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 12 },
       "options": {
         "reduceOptions": { "calcs": ["lastNotNull"] },
         "colorMode": "background",
         "graphMode": "none",
         "textMode": "value_and_name",
-        "orientation": "horizontal",
         "mappings": [
           { "type": "value", "options": {
             "0": { "text": "FAIL", "color": "red" },
@@ -65,8 +64,140 @@
       "targets": [
         {
           "datasource": "Prometheus",
-          "expr": "jenkins_quality_gate_passed",
-          "legendFormat": "{{gate}}"
+          "expr": "jenkins_quality_gate_passed{gate=\"build\"}",
+          "legendFormat": "Build"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Cppcheck",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "mappings": [
+          { "type": "value", "options": {
+            "0": { "text": "FAIL", "color": "red" },
+            "1": { "text": "PASS", "color": "green" }
+          }}
+        ]
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "jenkins_quality_gate_passed{gate=\"cppcheck\"}",
+          "legendFormat": "Cppcheck"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "GoogleTest",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "mappings": [
+          { "type": "value", "options": {
+            "0": { "text": "FAIL", "color": "red" },
+            "1": { "text": "PASS", "color": "green" }
+          }}
+        ]
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "jenkins_quality_gate_passed{gate=\"googletest\"}",
+          "legendFormat": "GoogleTest"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Coverage Gate",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "mappings": [
+          { "type": "value", "options": {
+            "0": { "text": "FAIL", "color": "red" },
+            "1": { "text": "PASS", "color": "green" }
+          }}
+        ]
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "jenkins_quality_gate_passed{gate=\"coverage\"}",
+          "legendFormat": "Coverage"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Coverage (%)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 50 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "test_coverage_percent",
+          "legendFormat": "Coverage"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Docker Build",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 12 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "mappings": [
+          { "type": "value", "options": {
+            "0": { "text": "FAIL", "color": "red" },
+            "1": { "text": "PASS", "color": "green" }
+          }}
+        ]
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "jenkins_quality_gate_passed{gate=\"docker_build\"}",
+          "legendFormat": "Docker Build"
         }
       ]
     },

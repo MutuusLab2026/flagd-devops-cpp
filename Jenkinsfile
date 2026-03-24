@@ -131,12 +131,15 @@ pipeline {
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bazel coverage //test:all \
+                        bash -c "bazel coverage //test:all \
                             --combined_report=lcov \
-                            --instrumentation_filter='//src[/:]'
+                            --instrumentation_filter='//src[/:]' \
+                            && find /root/.cache/bazel -name '_coverage_report.dat' 2>/dev/null \
+                               | head -1 \
+                               | xargs -I{} cp {} /build/coverage_report.dat"
 
-                    COVERAGE_FILE=$(find ${WORKSPACE_DIR}/bazel-out -name '_coverage_report.dat' 2>/dev/null | head -1)
-                    if [ -z "$COVERAGE_FILE" ]; then
+                    COVERAGE_FILE=${WORKSPACE_DIR}/coverage_report.dat
+                    if [ ! -f "$COVERAGE_FILE" ]; then
                         echo "Coverage report not found — skipping threshold check"
                         exit 0
                     fi
@@ -148,6 +151,8 @@ pipeline {
                     HIT=$(grep '^DA:' "$COVERAGE_FILE" | grep -cv ',0$')
                     PCT=$(( HIT * 100 / TOTAL ))
                     echo "Coverage: $HIT/$TOTAL = $PCT%"
+                    printf "# TYPE test_coverage_percent gauge\ntest_coverage_percent $PCT\n" \
+                        | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo
                     if [ $PCT -lt 50 ]; then
                         echo "FAIL: Coverage below 50% floor — possible build/config anomaly"
                         exit 1
