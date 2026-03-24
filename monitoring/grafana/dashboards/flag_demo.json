@@ -45,49 +45,6 @@
       ]
     },
     {
-      "id": 3,
-      "title": "Reason 분포",
-      "type": "piechart",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
-      "options": {
-        "legend": { "displayMode": "table", "placement": "right" },
-        "pieType": "pie"
-      },
-      "targets": [
-        {
-          "datasource": "Prometheus",
-          "expr": "sum by (reason) (flagd_evaluation_total)",
-          "legendFormat": "{{reason}}"
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "title": "에러율 (%)",
-      "type": "gauge",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "minVizValue": 0,
-        "maxVizValue": 100,
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            { "color": "green", "value": null },
-            { "color": "yellow", "value": 1 },
-            { "color": "red", "value": 5 }
-          ]
-        }
-      },
-      "targets": [
-        {
-          "datasource": "Prometheus",
-          "expr": "100 * sum(flagd_evaluation_errors_total) / (sum(flagd_evaluation_total) + sum(flagd_evaluation_errors_total))",
-          "legendFormat": "에러율"
-        }
-      ]
-    },
-    {
       "id": 5,
       "title": "QG 게이트 상태",
       "type": "stat",
