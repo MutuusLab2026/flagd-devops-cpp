@@ -33,16 +33,15 @@ pipeline {
             steps {
                 echo 'Building C++ backend with Bazel...'
                 sh '''
-                    chmod u+w ${WORKSPACE_DIR}/adas_demo 2>/dev/null || true
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bash -c "bazel build //src:adas_demo --jobs=4 \
-                            && rm -f /build/adas_demo \
-                            && cp bazel-bin/src/adas_demo /build/adas_demo \
-                            && chmod 755 /build/adas_demo"
+                        bazel build //src:adas_demo --jobs=4
+                    rm -f ${WORKSPACE_DIR}/adas_demo
+                    cp ${WORKSPACE_DIR}/bazel-bin/src/adas_demo ${WORKSPACE_DIR}/adas_demo
+                    chmod 755 ${WORKSPACE_DIR}/adas_demo
                 '''
             }
             post {
