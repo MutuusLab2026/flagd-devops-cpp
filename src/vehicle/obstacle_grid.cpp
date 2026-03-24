@@ -11,7 +11,7 @@ ObstacleGrid::ObstacleGrid() : seed_(42) {
 
   // rows 1~4 초기 장애물 생성 (row 0 = 차량 시작 위치, 보호)
   for (int r = 1; r < kRows; ++r) {
-    // 초기 레인 1(중앙) 보호
+    GenerateRow(r, 1);  // 초기 레인 1(중앙) 보호
   }
 }
 
