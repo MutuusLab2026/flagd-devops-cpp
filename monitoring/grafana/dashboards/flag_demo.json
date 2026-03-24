@@ -134,7 +134,7 @@
       "targets": [
         {
           "datasource": "Prometheus",
-          "expr": "100 * (4 - sum(jenkins_quality_gate_passed)) / 4",
+          "expr": "100 * (5 - sum(jenkins_quality_gate_passed)) / 5",
           "legendFormat": "QG 실패율"
         }
       ]
