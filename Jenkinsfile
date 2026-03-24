@@ -35,6 +35,7 @@ pipeline {
                         -w /build \
                         flag_demo-builder:latest \
                         bash -c "bazel build //src:adas_demo --jobs=4 \
+                            && rm -f /build/adas_demo \
                             && cp bazel-bin/src/adas_demo /build/adas_demo \
                             && chmod 755 /build/adas_demo"
                 '''
@@ -92,18 +93,25 @@ pipeline {
 
         stage('Coverage') {
             steps {
-                echo 'Running code coverage...'
+                echo 'Running code coverage (anomaly detection — 50% floor)...'
                 sh '''
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
                         -v bazel_cache:/root/.cache/bazel \
                         -w /build \
                         flag_demo-builder:latest \
-                        bazel coverage //test:all \
+                        bash -c "bazel coverage //test:all \
                             --combined_report=lcov \
-                            --instrumentation_filter="//src[/:]"
+                            --instrumentation_filter='//src[/:]' \
+                        && COVERAGE_FILE=\$(find bazel-out -name '_coverage_report.dat' 2>/dev/null | head -1) \
+                        && if [ -z \"\$COVERAGE_FILE\" ]; then echo 'Coverage report not found'; exit 1; fi \
+                        && TOTAL=\$(grep -c '^DA:' \$COVERAGE_FILE) \
+                        && HIT=\$(grep '^DA:' \$COVERAGE_FILE | grep -cv ',0\$') \
+                        && PCT=\$(( HIT * 100 / TOTAL )) \
+                        && echo \"Coverage: \$HIT/\$TOTAL = \$PCT%\" \
+                        && if [ \$PCT -lt 50 ]; then echo 'FAIL: Coverage below 50% floor — possible build/config anomaly'; exit 1; fi"
                 '''
-                echo 'Coverage complete.'
+                echo 'Coverage anomaly check passed.'
             }
         }
 
