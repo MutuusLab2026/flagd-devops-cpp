@@ -23,8 +23,11 @@ pipeline {
                     fi
                 '''
                 sh '''
-                    printf '# TYPE jenkins_quality_gate_passed gauge\njenkins_quality_gate_passed{gate="build"} 0\njenkins_quality_gate_passed{gate="cppcheck"} 0\njenkins_quality_gate_passed{gate="googletest"} 0\njenkins_quality_gate_passed{gate="coverage"} 0\njenkins_quality_gate_passed{gate="docker_build"} 0\n' \
-                        | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo
+                    printf '# TYPE jenkins_quality_gate_passed gauge\njenkins_quality_gate_passed 0\n' | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/build
+                    printf 'jenkins_quality_gate_passed 0\n' | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/cppcheck
+                    printf 'jenkins_quality_gate_passed 0\n' | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/googletest
+                    printf 'jenkins_quality_gate_passed 0\n' | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/coverage
+                    printf 'jenkins_quality_gate_passed 0\n' | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/docker_build
                 '''
             }
         }
@@ -46,10 +49,10 @@ pipeline {
             }
             post {
                 success {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"build\\"} 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/build'
                 }
                 failure {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"build\\"} 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/build'
                 }
             }
         }
@@ -79,10 +82,10 @@ pipeline {
                     )
                 }
                 success {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"cppcheck\\"} 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/cppcheck'
                 }
                 failure {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"cppcheck\\"} 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/cppcheck'
                 }
             }
         }
@@ -91,6 +94,7 @@ pipeline {
             steps {
                 echo 'Running unit tests with Bazel...'
                 sh '''
+                    rm -f ${WORKSPACE_DIR}/test/reports/*.xml
                     mkdir -p ${WORKSPACE_DIR}/test/reports
                     docker run --rm \
                         -v ${HOST_WORKSPACE_DIR}:/build \
@@ -106,13 +110,14 @@ pipeline {
             }
             post {
                 always {
+                    archiveArtifacts artifacts: 'test/reports/**/*.xml', allowEmptyArchive: true
                     junit 'test/reports/**/*.xml'
                 }
                 success {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"googletest\\"} 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/googletest'
                 }
                 failure {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"googletest\\"} 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/googletest'
                 }
             }
         }
@@ -152,10 +157,10 @@ pipeline {
             }
             post {
                 success {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"coverage\\"} 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/coverage'
                 }
                 failure {
-                    sh 'printf "jenkins_quality_gate_passed{gate=\\"coverage\\"} 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/coverage'
                 }
             }
         }
@@ -172,10 +177,10 @@ pipeline {
             }
             post {
                 success {
-                    sh 'echo "jenkins_quality_gate_passed{gate=\"docker_build\"} 1" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 1\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/docker_build'
                 }
                 failure {
-                    sh 'echo "jenkins_quality_gate_passed{gate=\"docker_build\"} 0" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo'
+                    sh 'printf "jenkins_quality_gate_passed 0\\n" | curl --data-binary @- http://pushgateway:9091/metrics/job/flag_demo/gate/docker_build'
                 }
             }
         }
