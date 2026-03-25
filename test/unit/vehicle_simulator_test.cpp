@@ -1,13 +1,6 @@
 #include <gtest/gtest.h>
 
 #include "src/vehicle/vehicle_simulator.h"
-
-namespace {
-
-using flagdemo::vehicle::ObstacleGrid;
-using flagdemo::vehicle::SensorData;
-using flagdemo::vehicle::VehicleSimulator;
-
 // ─────────────────────────────────────────────
 // TC 1: SimulatorState_Initial_CenterLane
 // Gate: Gate 2 | Fail Oracle: 초기 상태가 중앙 레인이 아닌 경우 FAIL
