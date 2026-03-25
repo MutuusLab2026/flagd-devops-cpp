@@ -1,7 +1,7 @@
 {
   "flags": {
     "adas-v2": {
-      "defaultVariant": "on",
+      "defaultVariant": "off",
       "state": "ENABLED",
       "targeting": {},
       "variants": {
